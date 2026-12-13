@@ -35,14 +35,14 @@ public class AlfaController {
     }
 
     /**
-     * Método que faz a busca de um CNPJ na api BRASIL API e retorna o resultado
+     * Método que faz a busca de um CNPJ na API CNPJ.ws e retorna o resultado
      * com informações pré-definidas no método.
      *
      * @param cnpj
      *   número do cnpj usado na busca
      *
      * @return
-     *   String com os dados obtidos do JSON de resposta da api Brasil API
+     *   String com os dados obtidos do JSON de resposta da API CNPJ.ws
      *
      * @throws com.fasterxml.jackson.core.JsonProcessingException
      *   Exceção ao processar o JSON recebido
@@ -51,10 +51,11 @@ public class AlfaController {
     public String getApiData(@PathVariable String cnpj) throws
             JsonProcessingException {
         JsonNode data = alfaService.getApiData(cnpj);
+        JsonNode estabelecimento = data.path("estabelecimento");
         String razaoSocial = data.path("razao_social").asText();
-        String cidade = data.path("municipio").asText();
-        String status = data.path("descricao_situacao_cadastral").asText();
-        String statusDate = data.path("data_situacao_cadastral").asText();
+        String cidade = estabelecimento.path("cidade").path("nome").asText();
+        String status = estabelecimento.path("situacao_cadastral").asText();
+        String statusDate = estabelecimento.path("data_situacao_cadastral").asText();
         return "Razao Social: " + razaoSocial + ", Cidade: " + cidade + ", "
                 + "Situacao Cadastral: " + status + ", "
                 + "Data Situacao Cadastral: " + statusDate + ", cnpj: " + cnpj;

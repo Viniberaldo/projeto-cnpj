@@ -15,10 +15,10 @@ import org.springframework.web.client.RestTemplate;
 public class AlfaService {
 
     /**
-     * URL da apli para busca de informações
+     * URL da API pública CNPJ.ws para busca de informações cadastrais
      */
-    private static final String BRASIL_API_CNPJ_URL
-            = "https://brasilapi.com.br/api/cnpj/v1/{cnpj}";
+    private static final String CNPJ_WS_URL
+            = "https://publica.cnpj.ws/cnpj/{cnpj}";
 
     /**
      * Classe que mapeia objetos e facilita a leitura do Json de resposta da api
@@ -41,16 +41,17 @@ public class AlfaService {
     }
 
     /**
-     * Método que busca um cnpj através de uma API
+     * Método que busca um CNPJ através da API pública CNPJ.ws
      *
      * @param cnpj número cnpj o qual se deseja informações
      *
      * @return JsonNode com as informações recebidas da api
      */
     public JsonNode getApiData(String cnpj) throws JsonProcessingException {
+        String sanitizedCnpj = cnpj == null ? "" : cnpj.replaceAll("\\D", "");
         RestTemplate restTemplate = new RestTemplate();
-        String data = restTemplate.getForObject(BRASIL_API_CNPJ_URL,
-                String.class, cnpj);
+        String data = restTemplate.getForObject(CNPJ_WS_URL,
+                String.class, sanitizedCnpj);
         JsonNode jsonNode = objectMapper.readTree(data);
         return jsonNode;
     }
