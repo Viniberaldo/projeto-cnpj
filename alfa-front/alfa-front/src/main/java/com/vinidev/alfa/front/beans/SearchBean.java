@@ -1,9 +1,10 @@
 package com.vinidev.alfa.front.beans;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.enterprise.context.ApplicationScoped;
-import javax.faces.bean.ManagedBean;
+import java.io.Serializable;
+import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.ViewScoped;
 import javax.faces.context.FacesContext;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -22,10 +23,11 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.apache.hc.core5.http.protocol.HttpContext;
 import org.json.JSONObject;
 
-@ManagedBean(name = "SearchBean", eager = true)
-@ApplicationScoped
-public class SearchBean {
+@ManagedBean(name = "SearchBean")
+@ViewScoped
+public class SearchBean implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     private static final Logger LOGGER = Logger.getLogger(SearchBean.class.getName());
     private String searchString;
     private String razaoSocial;
