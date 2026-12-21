@@ -103,7 +103,7 @@ public class SearchBean implements Serializable {
         LOGGER.log(Level.INFO, "Searching for: {0}", searchString);
         String sanitizedCnpj = searchString == null ? "" : searchString.replaceAll("\\D", "");
         this.searchString = sanitizedCnpj;
-        String endpoint = "http://localhost:8080/api-data/" + sanitizedCnpj;
+        String endpoint = resolveBackendBaseUrl() + "/api-data/" + sanitizedCnpj;
 
         URL url = new URL(endpoint);
         HttpURLConnection con = (HttpURLConnection) url.openConnection();
@@ -149,7 +149,7 @@ public class SearchBean implements Serializable {
 
     public void save() throws IOException {
         CloseableHttpClient client = HttpClientBuilder.create().build();
-        HttpPost post = new HttpPost("http://localhost:8080/api-data/save");
+        HttpPost post = new HttpPost(resolveBackendBaseUrl() + "/api-data/save");
 
         Company company = new Company();
         company.setRazaoSocial(this.razaoSocial);
@@ -185,5 +185,18 @@ public class SearchBean implements Serializable {
         FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_INFO,
                 "Sucesso", "Os dados foram salvos com sucesso.");
         facesContext.addMessage(null, message);
+    }
+
+    private String resolveBackendBaseUrl() {
+        String configuredUrl = System.getenv("BACKEND_BASE_URL");
+        if (configuredUrl == null || configuredUrl.isBlank()) {
+            configuredUrl = System.getProperty("backend.base.url");
+        }
+        if (configuredUrl == null || configuredUrl.isBlank()) {
+            return "http://localhost:8080";
+        }
+        return configuredUrl.endsWith("/")
+                ? configuredUrl.substring(0, configuredUrl.length() - 1)
+                : configuredUrl;
     }
 }
