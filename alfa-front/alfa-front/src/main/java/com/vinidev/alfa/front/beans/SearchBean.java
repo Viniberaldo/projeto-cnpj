@@ -1,5 +1,6 @@
 package com.vinidev.alfa.front.beans;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import javax.faces.bean.ManagedBean;
@@ -98,8 +99,9 @@ public class SearchBean {
 
     public void search(String searchString) throws MalformedURLException, IOException {
         LOGGER.log(Level.INFO, "Searching for: {0}", searchString);
-        this.searchString = searchString;
-        String endpoint = "http://localhost:8080/api-data/" + searchString;
+        String sanitizedCnpj = searchString == null ? "" : searchString.replaceAll("\\D", "");
+        this.searchString = sanitizedCnpj;
+        String endpoint = "http://localhost:8080/api-data/" + sanitizedCnpj;
 
         URL url = new URL(endpoint);
         HttpURLConnection con = (HttpURLConnection) url.openConnection();
@@ -115,32 +117,20 @@ public class SearchBean {
                 content.append(inputLine);
             }
 
-            // Process the API response
+            // Process the JSON API response
             String apiResponse = content.toString();
             if (apiResponse != null && !apiResponse.isEmpty()) {
                 LOGGER.log(Level.INFO, "API response: {0}", apiResponse);
-                String[] responseParts = apiResponse.split(", ");
-                for (String part : responseParts) {
-                    String[] keyValue = part.split(": ");
-                    if (keyValue.length == 2) {
-                        String key = keyValue[0].trim();
-                        String value = keyValue[1].trim();
-
-                        switch (key) {
-                            case "Razao Social" ->
-                                setRazaoSocial(value);
-                            case "Cidade" ->
-                                setCidade(value);
-                            case "Situacao Cadastral" ->
-                                setSituacao(value);
-                            case "Data Situacao Cadastral" ->
-                                setData(value);
-                            case "cnpj" ->
-                                setSearchString(value);
-                        }
-                    }
+                ObjectMapper mapper = new ObjectMapper();
+                Company company = mapper.readValue(apiResponse, Company.class);
+                setRazaoSocial(company.getRazaoSocial());
+                setCidade(company.getCity());
+                setSituacao(company.getStatus());
+                setData(company.getStatusDate());
+                if (company.getCnpj() != null && !company.getCnpj().isEmpty()) {
+                    setSearchString(company.getCnpj());
                 }
-                LOGGER.log(Level.INFO, "Updated properties: " + apiResponse);
+                LOGGER.log(Level.INFO, "Updated properties from JSON: {0}", apiResponse);
             } else {
                 // Handle empty or invalid response
                 FacesContext.getCurrentInstance().addMessage(

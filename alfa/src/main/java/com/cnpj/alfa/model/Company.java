@@ -23,10 +23,10 @@ public class Company implements Serializable {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @Column(nullable = false, length = 14)
+    @Column(nullable = false, unique = true, length = 14)
     private String cnpj;
 
-    @Column(nullable = false, length = 70)
+    @Column(nullable = false, length = 255)
     private String razaoSocial;
 
     @Column(nullable = false, length = 70)

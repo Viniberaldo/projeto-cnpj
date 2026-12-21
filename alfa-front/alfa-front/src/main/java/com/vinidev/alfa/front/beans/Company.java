@@ -1,11 +1,13 @@
 package com.vinidev.alfa.front.beans;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  *
  * @author viniberaldo
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 class Company {
 
     @JsonProperty
